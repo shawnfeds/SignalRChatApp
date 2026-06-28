@@ -1,45 +1,66 @@
-﻿@{
-    ViewBag.Title = "Login";
+@{
+    ViewBag.Title = "Join Chat";
 }
 
-<script>
-    // Apply the saved theme when the page loads
-    window.onload = function() {
-        var savedTheme = localStorage.getItem('selectedTheme');
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-icon">💬</div>
+        <h1 class="login-title">SignalR Chat</h1>
+        <p class="login-subtitle">Real-time messaging for your local network</p>
 
-        if (savedTheme) {
-            document.getElementById("mainCSS").setAttribute("href", savedTheme);
-        }
-    };
-</script>
-
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-6">
-            <h2 class="text-center">Login</h2>
-            <div class="row p-1">
-                <div class="col-2"></div>
-                <div class="col-10">
-                    <input type="text" id="username" class="form-control" placeholder="Enter your username" />
-                </div>
+        <div class="login-form">
+            <div class="form-field">
+                <label for="username">Your Name</label>
+                <input type="text" id="username" placeholder="e.g. Alice"
+                       autocomplete="off" maxlength="30" />
             </div>
-            <div class="row p-1">
-                <div class="col-2"></div>
-                <div class="col-10 d-grid gap-2">
-                    <input type="button" id="loginButton" class="btn btn-success" value="Chat" />
-                </div>
+            <div class="form-field">
+                <label for="roomname">Room</label>
+                <input type="text" id="roomname" placeholder="e.g. General, Team-A"
+                       value="General" autocomplete="off" maxlength="40" />
             </div>
+            <button id="loginButton" class="join-btn">
+                Join Chat &nbsp;<i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
         </div>
     </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
 <script>
-    document.getElementById("loginButton").addEventListener("click", function() {
-        var username = document.getElementById("username").value;
-        if (username) {
-            window.location.href = "/Home/Index?username=" + encodeURIComponent(username);
-        } else {
-            Swal.fire('Validation', 'Please enter username to proceed further', 'error');
+    // Auto-focus on load
+    document.getElementById('username').focus();
+
+    function joinChat() {
+        var name = document.getElementById('username').value.trim();
+        var room = document.getElementById('roomname').value.trim() || 'General';
+
+        if (!name) {
+            Swal.fire({
+                title: 'Hold on!',
+                text: 'Please enter your name before joining.',
+                icon: 'warning',
+                background: '#141622',
+                color: '#f1f5f9',
+                confirmButtonColor: '#3b82f6',
+                customClass: { popup: 'swal-dark' }
+            });
+            return;
         }
+
+        // Store credentials in sessionStorage (tab-isolated, clean URLs)
+        sessionStorage.setItem('chat_username', name);
+        sessionStorage.setItem('chat_room', room);
+
+        window.location.href = '/Home/Index';
+    }
+
+    document.getElementById('loginButton').addEventListener('click', joinChat);
+
+    // Allow Enter key to submit from either field
+    ['username', 'roomname'].forEach(function (id) {
+        document.getElementById(id).addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') joinChat();
+        });
     });
 </script>

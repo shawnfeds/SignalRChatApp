@@ -1,67 +1,89 @@
-﻿@{
-    ViewBag.Title = "SignalR Chat";
-    var username = ViewBag.Username;
+@{
+    ViewBag.Title = "Chat";
 }
 
-<script>
-    // Apply the saved theme when the page loads
-    window.onload = function() {
-        var savedTheme = localStorage.getItem('selectedTheme');
+<div class="chat-shell">
 
-        if (savedTheme) {
-            document.getElementById("mainCSS").setAttribute("href", savedTheme);
-        }
-    };
-</script>
+    @* ─── Sidebar ──────────────────────────────────────── *@
+    <aside class="chat-sidebar">
+        <div class="sidebar-room-header">
+            <div class="room-eyebrow">Current Room</div>
+            <div class="room-name-row">
+                <span class="room-hash">#</span>
+                <span id="roomName">...</span>
+            </div>
+        </div>
 
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="row p-1">
-                <div class="col-2">Me</div>
-                <div class="col-10">
-                    <input type="text" id="userInput" class="form-control" value="@username" readonly/>
-                </div>
+        <div class="sidebar-body">
+            <div class="section-heading">
+                Online
+                <span class="online-pill" id="onlineCount">0</span>
             </div>
-            <div class="row p-1">
-                <div class="col-2">To</div>
-                <div class="col-10">
-                    <select id="ToUser" class="form-control"> 
-                        <option value="">Select a user</option> 
-                    </select>
-                </div>
+            <ul id="usersList" class="users-list"></ul>
+        </div>
+    </aside>
+
+    @* ─── Main chat area ────────────────────────────────── *@
+    <main class="chat-main">
+
+        @* Top bar *@
+        <div class="chat-topbar">
+            <div class="topbar-room">
+                <span class="topbar-hash">#</span>
+                <span id="topbarRoomName">...</span>
             </div>
-            <div class="row p-1">
-                <div class="input-group">
-                    <div class="col-2">Message</div>
-                    <div class="col-10">
-                        <textarea id="messageInput" class="form-control w-100" placeholder="Enter your message"></textarea>
-                        <div class="input-group-append">
-                            <span class="input-group-text"><i class="fa-solid fa-info-circle" id="ToggleCode" style="cursor: pointer;"></i></span>
-                        </div>
-                    </div>
-                </div>
+            <div class="topbar-sep"></div>
+            <div class="topbar-count">
+                <i class="fa-solid fa-users fa-xs"></i>
+                <span id="topbarUserCount">0</span>&nbsp;online
             </div>
-            <div class="row p-1">
-                <div class="col-2"></div>
-                <div class="col-10 d-grid gap-2">
-                    <input type="button" id="sendButton" class="btn btn-success " value="Send Message" />
-                </div>
+            <div class="topbar-spacer"></div>
+            <div id="connectionStatus" class="connection-status status-reconnecting">
+                <span class="status-dot dot-reconnecting" id="statusDot"></span>
+                <span id="statusText">Connecting...</span>
             </div>
-            <div class="row p-1">
-                <div class="col-12">
-                    <hr />
-                </div>
+        </div>
+
+        @* Messages *@
+        <div class="messages-container" id="messagesContainer">
+            <ul id="messagesList"></ul>
+        </div>
+
+        @* Typing indicator lives outside the scrollable area *@
+        <div class="typing-area">
+            <div id="typingIndicator" class="typing-indicator hidden">
+                <span id="typingText" class="typing-text"></span>
+                <span class="typing-dots">
+                    <span></span><span></span><span></span>
+                </span>
             </div>
-            <div class="row p-1">
-                <div class="col-12">
-                    <ul id="messagesList" class="list-group"></ul>
+        </div>
+
+        @* Compose *@
+        <div class="compose-area">
+            <div class="compose-recipient">
+                <select id="ToUser" class="recipient-select" title="Send to…">
+                    <option value="">🌐 Everyone in room</option>
+                </select>
+            </div>
+            <div class="compose-row">
+                @* Hidden carrier — chat.js reads this for the username *@
+                <input type="hidden" id="userInput" value="" />
+
+                <textarea id="messageInput" rows="1"
+                          placeholder="Message ..."></textarea>
+
+                <div class="compose-actions">
+                    <button class="send-btn" id="sendButton" disabled
+                            title="Send message (Enter)">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
                 </div>
             </div>
         </div>
-    </div>
+
+    </main>
 </div>
 
 <script src="~/js/signalr/dist/browser/signalr.js"></script>
 <script src="~/js/chat.js"></script>
-<script src="~/js/morseCode.js"></script>
