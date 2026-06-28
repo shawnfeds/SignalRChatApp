@@ -13,9 +13,8 @@ namespace SignalRChatApp.Controllers
             _logger = logger;
         }
 
-        public IActionResult Index(string username)
+        public IActionResult Index()
         {
-            ViewBag.Username = username;
             return View();
         }
 
